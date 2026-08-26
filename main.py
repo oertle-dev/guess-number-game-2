@@ -12,51 +12,51 @@ def main() -> None:
     while True:
         option: int = get_option(MENU_OPTIONS)
         match option:
-            case 1:
-                play_round(LEVELS[1][0], LEVELS[1][1], LEVELS[1][2])
-            case 2:
-                play_round(LEVELS[2][0], LEVELS[2][1], LEVELS[2][2])
-            case 3:
-                play_round(LEVELS[3][0], LEVELS[3][1], LEVELS[3][2])
             case 4:
+                print("Good bye!")
                 break
+            case _:
+                low, high, max_guesses = LEVELS[option]
+                play_round(low, high, max_guesses)
 
 
 def play_round(low: int, high: int, max_guesses: int) -> None:
     print(f"I picked a number between {low} and {high}. You have {max_guesses} guesses.")
     secret: int = random.randint(low, high)
     used_guesses: int = 0
-    while True:
+    while used_guesses < max_guesses:
         guess: int = get_guess(low, high)
         used_guesses += 1
-        message: str = ""
-        if guess < secret:
-            print(f"Too low. {max_guesses - used_guesses} guesses left.")
-        elif guess > secret:
-            print(f"Too high. {max_guesses - used_guesses} guesses left.")
-        else:
+
+        if guess == secret:
             print(f"Correct! You got it in {used_guesses} guesses.")
-            break
+            return
+
+        remaining: int = max_guesses - used_guesses
+        if remaining == 0:
+            print(f"Out of guesses. The number was {secret}.")
+            return
+
+        hint: str = "Too low" if guess < secret else "Too high"
+        print(f"{hint}. {remaining} guesses left.")
 
 
 def get_guess(low: int, high: int) -> int:
-    message_prompt: str = "Please enter a number between {low} and {hight}"
+    message_prompt: str = f"Please enter a number between {low} and {high}."
     while True:
-        guess_input = input("Guess: ")
+        guess_input: str = input("Guess: ").strip()
 
         try:
-            guess = int(guess_input)
+            guess: int = int(guess_input)
         except ValueError:
             print(message_prompt)
             continue
 
         if guess not in range(low, high + 1):
             print(message_prompt)
+            continue
         else:
             return guess
-
-    
-    
 
 
 def get_option(options: tuple[str, ...]) -> int:
@@ -76,7 +76,6 @@ def get_option(options: tuple[str, ...]) -> int:
         else:
             print(option_prompt)
             continue
-
 
 
 def print_options(options: tuple[str, ...]) -> None:
